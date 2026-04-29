@@ -1,0 +1,23 @@
+{
+  "name": "comet-cookies-cli",
+  "version": "1.0.0",
+  "description": "CLI tool to extract cookies from Comet browser using sweet-cookie",
+  "main": "comet-cookies.mjs",
+  "bin": {
+    "comet-cookies": "./comet-cookies.mjs"
+  },
+  "scripts": {
+    "postinstall": "patch-package",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["comet", "cookies", "chromium", "browser"],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@steipete/sweet-cookie": "^0.1.0"
+  },
+  "devDependencies": {
+    "patch-package": "^8.0.1"
+  }
+}

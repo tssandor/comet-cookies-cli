@@ -1,0 +1,46 @@
+diff --git a/node_modules/@steipete/sweet-cookie/dist/providers/chromeSqliteMac.js b/node_modules/@steipete/sweet-cookie/dist/providers/chromeSqliteMac.js
+index 71c815f..50ae1de 100644
+--- a/node_modules/@steipete/sweet-cookie/dist/providers/chromeSqliteMac.js
++++ b/node_modules/@steipete/sweet-cookie/dist/providers/chromeSqliteMac.js
+@@ -10,21 +10,34 @@ export async function getCookiesFromChromeSqliteMac(options, origins, allowlistN
+         return { cookies: [], warnings: ['Chrome cookies database not found.'] };
+     }
+     const warnings = [];
+-    // On macOS, Chrome stores its "Safe Storage" secret in Keychain.
++    // On macOS, Chrome/Chromium stores its "Safe Storage" secret in Keychain.
+     // `security find-generic-password` is stable and avoids any native Node keychain modules.
++    // Support multiple browsers: Comet, Chrome, Chromium
+     const passwordResult = await readKeychainGenericPasswordFirst({
+-        account: 'Chrome',
+-        services: ['Chrome Safe Storage'],
++        account: 'Comet',
++        services: ['Comet Safe Storage'],
+         timeoutMs: 3_000,
+-        label: 'Chrome Safe Storage',
++        label: 'Comet Safe Storage',
+     });
+     if (!passwordResult.ok) {
+-        warnings.push(passwordResult.error);
+-        return { cookies: [], warnings };
++        // Fall back to Chrome
++        const chromeResult = await readKeychainGenericPasswordFirst({
++            account: 'Chrome',
++            services: ['Chrome Safe Storage'],
++            timeoutMs: 3_000,
++            label: 'Chrome Safe Storage',
++        });
++        if (!chromeResult.ok) {
++            warnings.push(passwordResult.error);
++            warnings.push(chromeResult.error);
++            return { cookies: [], warnings };
++        }
++        passwordResult.ok = true;
++        passwordResult.password = chromeResult.password;
+     }
+     const chromePassword = passwordResult.password.trim();
+     if (!chromePassword) {
+-        warnings.push('macOS Keychain returned an empty Chrome Safe Storage password.');
++        warnings.push('macOS Keychain returned an empty Safe Storage password.');
+         return { cookies: [], warnings };
+     }
+     // Chromium uses PBKDF2(password, "saltysalt", 1003, 16, sha1) for AES-128-CBC cookie values on macOS.
